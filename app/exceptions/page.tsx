@@ -125,6 +125,33 @@ export default function ExceptionsPage() {
   );
 }
 
+function parseErrorSummary(raw: string): { summary: string; details: string | null } {
+  if (!raw) return { summary: "An unknown error occurred.", details: null };
+
+  const patterns = [
+    /InvalidEmailAddressError:\s*(.+?)(?:\\n|$)/,
+    /message:\s*"([^"]+)"/,
+    /Error.*?:\s*(.+?)(?:\\n|$)/,
+    /"message":\s*"([^"]+)"/,
+  ];
+
+  for (const pat of patterns) {
+    const match = raw.match(pat);
+    if (match?.[1]) {
+      const cleaned = match[1]
+        .replace(/\\n/g, "")
+        .replace(/\\"/g, '"')
+        .trim();
+      if (cleaned.length > 10) {
+        return { summary: cleaned, details: raw };
+      }
+    }
+  }
+
+  const first200 = raw.slice(0, 200).replace(/\\n/g, " ").replace(/\s+/g, " ").trim();
+  return { summary: first200, details: raw };
+}
+
 function ExceptionCard({
   exception: ex,
   expanded,
@@ -134,8 +161,10 @@ function ExceptionCard({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const [showRaw, setShowRaw] = useState(false);
   const isPending = ex.state === "EXCEPTION_STATE_PENDING";
   const groupConfig = GROUP_LABELS[ex.group] ?? { label: ex.group || "Unknown", variant: "secondary" as const };
+  const { summary, details } = parseErrorSummary(ex.message);
 
   return (
     <div
@@ -160,7 +189,7 @@ function ExceptionCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <Text level="small" className="font-medium">
-              {ex.description || ex.message?.slice(0, 120) || "Exception"}
+              {ex.description || summary}
             </Text>
           </div>
           <div className="flex items-center gap-3 mt-1.5 flex-wrap">
@@ -197,17 +226,27 @@ function ExceptionCard({
       {expanded && (
       <>
         <div className="border-t border-border px-5 py-4 space-y-4">
-          {ex.message && (
-            <div>
-              <Text level="xSmall" color="muted" className="mb-1 font-medium uppercase tracking-wider">
-                Error Details
-              </Text>
-              <pre className="text-xs bg-muted/50 rounded-md p-3 overflow-x-auto whitespace-pre-wrap break-words max-h-48 overflow-y-auto font-mono">
-                {ex.message}
-              </pre>
+          {/* Human-readable summary */}
+          <div className="rounded-lg bg-muted/30 border border-border p-4 space-y-3">
+            <div className="flex items-start gap-3">
+              <Icon type="Info" size="sm" className="text-muted-foreground mt-0.5 shrink-0" />
+              <div className="space-y-1">
+                <Text level="small" className="font-medium">What happened</Text>
+                <Text level="small" color="muted">{summary}</Text>
+              </div>
             </div>
-          )}
+            {ex.description && ex.description !== summary && (
+              <div className="flex items-start gap-3">
+                <Icon type="FileText" size="sm" className="text-muted-foreground mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                  <Text level="small" className="font-medium">Description</Text>
+                  <Text level="small" color="muted">{ex.description}</Text>
+                </div>
+              </div>
+            )}
+          </div>
 
+          {/* Metadata grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <Text level="xSmall" color="muted" className="font-medium">Run ID</Text>
@@ -223,6 +262,23 @@ function ExceptionCard({
             </div>
           </div>
 
+          {/* Raw details — collapsed by default */}
+          {details && (
+            <div>
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowRaw(!showRaw); }}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Icon type={showRaw ? "ChevronDown" : "ChevronRight"} size="xs" />
+                {showRaw ? "Hide" : "Show"} full error log
+              </button>
+              {showRaw && (
+                <pre className="mt-2 text-xs bg-muted/50 rounded-md p-3 overflow-x-auto whitespace-pre-wrap break-words max-h-48 overflow-y-auto font-mono">
+                  {details}
+                </pre>
+              )}
+            </div>
+          )}
         </div>
 
         {isPending && (

@@ -20,7 +20,7 @@ import {
   Icon,
   type IconType,
 } from "@kognitos/lattice";
-import { AUTOMATIONS } from "@/lib/automations";
+import { AUTOMATIONS, getAppAutomations } from "@/lib/automations";
 import { useChatContext } from "@/lib/chat/chat-context";
 
 const ICON_MAP: Record<string, string> = {
@@ -63,6 +63,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
+        {/* Overview */}
         <SidebarGroup>
           <SidebarGroupLabel>Overview</SidebarGroupLabel>
           <SidebarMenu>
@@ -77,25 +78,92 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
 
+        {/* Recruiting */}
         <SidebarGroup>
-          <SidebarGroupLabel>Dashboards</SidebarGroupLabel>
+          <SidebarGroupLabel>Recruiting</SidebarGroupLabel>
           <SidebarMenu>
-            {AUTOMATIONS.map((auto) => (
-              <SidebarMenuItem key={auto.slug}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === `/automations/${auto.slug}`}
-                >
-                  <Link href={`/automations/${auto.slug}`}>
-                    <Icon type={(ICON_MAP[auto.slug] ?? "Settings2") as IconType} size="sm" />
-                    <span>{auto.name}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === "/recruiting"}>
+                <Link href="/recruiting">
+                  <Icon type="Users" size="sm" />
+                  <span>Pipeline</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/apps/resume-screener"}
+              >
+                <Link href="/apps/resume-screener">
+                  <Icon type="FileScan" size="sm" />
+                  <span>Resume Screener</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/automations/resume-screener"}
+              >
+                <Link href="/automations/resume-screener">
+                  <Icon type="BarChart3" size="sm" />
+                  <span>Screening Analytics</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
 
+        {/* IT Operations */}
+        <SidebarGroup>
+          <SidebarGroupLabel>IT Operations</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === "/ticket-ops"}>
+                <Link href="/ticket-ops">
+                  <Icon type="ListFilter" size="sm" />
+                  <span>Ticket Ops</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/apps/servicenow-jira"}
+              >
+                <Link href="/apps/servicenow-jira">
+                  <Icon type="ChevronsRight" size="sm" />
+                  <span>SN → Jira Sync</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/apps/ticket-triage"}
+              >
+                <Link href="/apps/ticket-triage">
+                  <Icon type="AlertTriangle" size="sm" />
+                  <span>Ticket Triage</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/automations/servicenow-incidents"}
+              >
+                <Link href="/automations/servicenow-incidents">
+                  <Icon type="ShieldAlert" size="sm" />
+                  <span>Incident Mgmt</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+
+        {/* Operations */}
         <SidebarGroup>
           <SidebarGroupLabel>Operations</SidebarGroupLabel>
           <SidebarMenu>
@@ -115,6 +183,7 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
 
+        {/* Support */}
         <SidebarGroup>
           <SidebarGroupLabel>Support</SidebarGroupLabel>
           <SidebarMenu>
