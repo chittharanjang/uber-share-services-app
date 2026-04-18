@@ -10,6 +10,7 @@ import {
   Markdown,
 } from "@kognitos/lattice";
 import { useChatContext } from "@/lib/chat/chat-context";
+import { PageHeader } from "@/app/components/PageHeader";
 
 /**
  * Replace these with domain-specific questions that users are likely to ask.
@@ -63,12 +64,14 @@ export default function ChatPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-1rem)]">
-      <div className="p-4 border-b border-border shrink-0">
-        <Title level="h3">Chat</Title>
-        <Text level="xSmall" color="muted">
-          Ask questions about your data, runs, and automation status
-        </Text>
-      </div>
+      <PageHeader
+        title="Chat"
+        subtitle="Ask questions about your data, runs, and automation status"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Chat" },
+        ]}
+      />
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {isLoadingMessages ? (

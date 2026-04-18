@@ -3,6 +3,7 @@
 import "./globals.css";
 import { ThemeProvider, SidebarProvider, SidebarInset } from "@kognitos/lattice";
 import { ChatProvider } from "@/lib/chat/chat-context";
+import { AppSidebar } from "@/app/components/AppSidebar";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider defaultTheme="light">
           <ChatProvider>
             <SidebarProvider>
-              {/* Add your <AppSidebar /> component here */}
+              <AppSidebar />
               <SidebarInset>{children}</SidebarInset>
             </SidebarProvider>
           </ChatProvider>
